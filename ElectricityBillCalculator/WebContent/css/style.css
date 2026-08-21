@@ -1,0 +1,56 @@
+:root {
+    --brand-primary: #0f5b78;
+    --brand-primary-dark: #0b4359;
+    --brand-accent: #ffb347;
+    --surface-muted: #f5f8fa;
+}
+
+body {
+    background-color: var(--surface-muted);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.app-navbar {
+    background-color: var(--brand-primary);
+}
+
+.navbar-brand i {
+    color: var(--brand-accent);
+    margin-right: 8px;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.btn-primary {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--brand-primary-dark);
+    border-color: var(--brand-primary-dark);
+}
+
+.total-box {
+    background-color: var(--brand-primary);
+    color: #fff;
+}
+
+.table thead th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+#emptyState i {
+    color: #c9d3d8;
+}
+
+.form-control:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 0.2rem rgba(15, 91, 120, 0.15);
+}

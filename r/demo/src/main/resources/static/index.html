@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIT Semester Result Portal</title>
+    <style>
+        :root {
+            --primary: #800000; /* VIT Maroon */
+            --secondary: #1a252f;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --pass: #27ae60;
+            --fail: #e74c3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: #333; padding: 20px; }
+        
+        .header { text-align: center; margin-bottom: 25px; padding: 15px; background: var(--primary); color: white; border-radius: 8px; }
+        .header h1 { font-size: 1.8rem; }
+        .header p { font-size: 0.9rem; opacity: 0.9; }
+
+        .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 20px; }
+        
+        @media (min-width: 850px) {
+            .container { grid-template-columns: 380px 1fr; }
+        }
+
+        .card { background: var(--card-bg); padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card h2 { margin-bottom: 15px; color: var(--secondary); font-size: 1.2rem; border-bottom: 2px solid var(--bg); padding-bottom: 8px; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #555; }
+        .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; }
+        
+        .marks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; background: #f8f9fa; padding: 10px; border-radius: 6px; }
+        .marks-grid h4 { grid-column: span 2; font-size: 0.85rem; color: var(--primary); }
+
+        button { width: 100%; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #600000; }
+
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: var(--secondary); color: white; }
+        tr:hover { background-color: #f1f1f1; }
+
+        .badge { padding: 4px 8px; border-radius: 12px; color: white; font-weight: bold; font-size: 0.75rem; text-align: center; display: inline-block; }
+        .badge-pass { background-color: var(--pass); }
+        .badge-fail { background-color: var(--fail); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Vishwakarma Institute of Technology (VIT)</h1>
+        <p>Semester Result Processing Portal (4 Subjects - MSE 30% | ESE 70%)</p>
+    </div>
+
+    <div class="container">
+        <!-- Input Form Section -->
+        <div class="card">
+            <h2>Enter Student Marks</h2>
+            <form id="resultForm">
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input type="text" id="studentName" required placeholder="e.g. Rahul Sharma">
+                </div>
+                <div class="form-group">
+                    <label>PRN</label>
+                    <input type="text" id="prn" required placeholder="e.g. 12210001">
+                </div>
+
+                <!-- Subject 1 -->
+                <div class="marks-grid">
+                    <h4>Subject 1 (DBMS)</h4>
+                    <input type="number" id="sub1Mse" max="30" min="0" placeholder="MSE (30)" required>
+                    <input type="number" id="sub1Ese" max="70" min="0" placeholder="ESE (70)" required>
+                </div>
+
+                <!-- Subject 2 -->
+                <div class="marks-grid">
+                    <h4>Subject 2 (Computer Networks)</h4>
+                    <input type="number" id="sub2Mse" max="30" min="0" placeholder="MSE (30)" required>
+                    <input type="number" id="sub2Ese" max="70" min="0" placeholder="ESE (70)" required>
+                </div>
+
+                <!-- Subject 3 -->
+                <div class="marks-grid">
+                    <h4>Subject 3 (Operating Systems)</h4>
+                    <input type="number" id="sub3Mse" max="30" min="0" placeholder="MSE (30)" required>
+                    <input type="number" id="sub3Ese" max="70" min="0" placeholder="ESE (70)" required>
+                </div>
+
+                <!-- Subject 4 -->
+                <div class="marks-grid">
+                    <h4>Subject 4 (Software Engineering)</h4>
+                    <input type="number" id="sub4Mse" max="30" min="0" placeholder="MSE (30)" required>
+                    <input type="number" id="sub4Ese" max="70" min="0" placeholder="ESE (70)" required>
+                </div>
+
+                <button type="submit">Calculate & Save Result</button>
+            </form>
+        </div>
+
+        <!-- Dynamic Table Section -->
+        <div class="card">
+            <h2>Semester Results Ledger</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PRN</th>
+                            <th>Name</th>
+                            <th>Total (400)</th>
+                            <th>%</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/results';
+
+        // Load existing results when page opens
+        document.addEventListener('DOMContentLoaded', fetchResults);
+
+        async function fetchResults() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                const tbody = document.getElementById('resultsTableBody');
+                tbody.innerHTML = '';
+
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    const statusClass = item.resultStatus === 'PASS' ? 'badge-pass' : 'badge-fail';
+                    
+                    row.innerHTML = `
+                        <td><b>${item.prn}</b></td>
+                        <td>${item.studentName}</td>
+                        <td>${item.totalMarks}</td>
+                        <td>${item.percentage.toFixed(2)}%</td>
+                        <td><b>${item.grade}</b></td>
+                        <td><span class="badge ${statusClass}">${item.resultStatus}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error('Error fetching data:', err);
+            }
+        }
+
+        // Handle Form Submit
+        document.getElementById('resultForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const payload = {
+                studentName: document.getElementById('studentName').value,
+                prn: document.getElementById('prn').value,
+                sub1Mse: parseFloat(document.getElementById('sub1Mse').value),
+                sub1Ese: parseFloat(document.getElementById('sub1Ese').value),
+                sub2Mse: parseFloat(document.getElementById('sub2Mse').value),
+                sub2Ese: parseFloat(document.getElementById('sub2Ese').value),
+                sub3Mse: parseFloat(document.getElementById('sub3Mse').value),
+                sub3Ese: parseFloat(document.getElementById('sub3Ese').value),
+                sub4Mse: parseFloat(document.getElementById('sub4Mse').value),
+                sub4Ese: parseFloat(document.getElementById('sub4Ese').value)
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    document.getElementById('resultForm').reset();
+                    fetchResults();
+                } else {
+                    alert('Error saving record.');
+                }
+            } catch (err) {
+                console.error('Error posting data:', err);
+            }
+        });
+    </script>
+</body>
+</html>
